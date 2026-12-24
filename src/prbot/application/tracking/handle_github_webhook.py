@@ -45,8 +45,13 @@ class HandleGitHubWebhook:
         repo: str,
         number: int,
         sender: str | None = None,
+        *,
+        is_state_change: bool = False,
     ) -> bool:
         """Re-evaluate PR status and update reactions on all messages tracking it.
+
+        An excluded *sender* is skipped, unless the event is a state change: a
+        merged PR is merged whoever merged it.
 
         Returns whether the PR was actually evaluated, so bulk callers can tell
         a genuine pass from a skipped one. Raises ``SourceRateLimitError`` rather
@@ -72,7 +77,7 @@ class HandleGitHubWebhook:
         filtered_cache: dict[tuple[str, ...], PRInfo] = {}
 
         for tracked in tracked_prs:
-            if sender:
+            if sender and not is_state_change:
                 excluded = await self._user_exclusions.is_excluded(list(tracked.scope_keys), sender)
                 if excluded:
                     logger.info(

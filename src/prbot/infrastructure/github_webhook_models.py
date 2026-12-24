@@ -25,6 +25,11 @@ class PullRequestEvent(BaseModel):
     repository: WebhookRepository
     sender: WebhookUser
 
+    @property
+    def is_state_change(self) -> bool:
+        """Whether the PR was closed (merged or not) or reopened."""
+        return self.action in ("closed", "reopened")
+
 
 class PullRequestReviewEvent(BaseModel):
     action: str  # "submitted", "dismissed"
