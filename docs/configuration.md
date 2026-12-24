@@ -172,6 +172,8 @@ VALUES ('slack/T123ABC/C456DEF', '{"approved": "shipit", "merged": "rocket"}');
 
 You can exclude specific GitHub usernames from triggering PR status emoji updates. This is useful for bot accounts like `Cursor`, `dependabot[bot]`, or CI users whose activity would create noise.
 
+Closing, merging or reopening a PR always updates its emoji, even when an excluded user does it. Their reviews still never count.
+
 Exclusions are managed per-scope via the `/prbot` slash command in Slack or Discord (see [Commands](commands.md) for the full reference).
 
 ### Quick start
@@ -188,7 +190,9 @@ Like emoji overrides, exclusions are attached to a **scope key**. When a GitHub 
 
 ```mermaid
 flowchart LR
-    WH["GitHub webhook<br/>(sender: Cursor)"] --> CHECK{"Is sender excluded<br/>in any matching scope?"}
+    WH["GitHub webhook<br/>(sender: Cursor)"] --> STATE{"PR closed, merged<br/>or reopened?"}
+    STATE -->|Yes| REACT
+    STATE -->|No| CHECK{"Is sender excluded<br/>in any matching scope?"}
     CHECK -->|Yes| SKIP[Skip — no emoji added]
     CHECK -->|No| REACT[Resolve emoji + react]
 ```

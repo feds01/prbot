@@ -28,7 +28,7 @@ If omitted, actions that mutate state target the **current channel**. Read-only 
 
 ### `exclusions`
 
-Exclude GitHub users from triggering PR status emoji updates.
+Exclude GitHub users from triggering PR status emoji updates. Closing, merging or reopening a PR still updates its emoji.
 
 ```
 /prbot exclusions add <username> [channel|workspace]

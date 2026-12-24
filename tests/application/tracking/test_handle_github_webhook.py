@@ -285,6 +285,32 @@ class TestHandleGitHubWebhook:
 
         assert len(reactions.added) == 0
 
+    async def test_webhook_marks_merge_by_excluded_sender(
+        self,
+        reactions: FakeReactions,
+        repo: FakePRRepository,
+        resolver: FakeEmojiConfigResolver,
+        exclusions: FakeUserExclusionRepo,
+        scope_settings: FakeScopeSettingsRepo,
+    ) -> None:
+        scope_keys = ("slack/T1/C123",)
+        repo.stored.append(
+            TrackedPR(pr_url=_pr_url(), message_ref=_msg_ref(), scope_keys=scope_keys)
+        )
+        await exclusions.add("slack/T1/C123", "factory[bot]")
+        use_case = HandleGitHubWebhook(
+            source=FakePRSource(PRInfo(state="closed", merged=True, reviews=())),
+            reactions=reactions,
+            pr_repository=repo,
+            emoji_resolver=resolver,
+            user_exclusions=exclusions,
+            scope_settings=scope_settings,
+        )
+
+        await use_case.execute("o", "r", 1, sender="factory[bot]", is_state_change=True)
+
+        assert [emoji for _, emoji in reactions.added] == ["git-merged"]
+
     async def test_webhook_processes_non_excluded_sender(
         self,
         reactions: FakeReactions,
