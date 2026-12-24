@@ -200,6 +200,7 @@ async def _on_pull_request(payload: object) -> None:
         repo=repo,
         number=event.pull_request.number,
         sender=event.sender.login,
+        is_state_change=event.is_state_change,
     )
 
 

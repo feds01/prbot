@@ -1,4 +1,6 @@
-from prbot.infrastructure.github_webhook_models import CheckSuiteEvent
+import pytest
+
+from prbot.infrastructure.github_webhook_models import CheckSuiteEvent, PullRequestEvent
 
 
 class TestCheckSuiteEvent:
@@ -32,3 +34,27 @@ class TestCheckSuiteEvent:
         )
 
         assert event.check_suite.pull_requests == []
+
+
+class TestPullRequestEvent:
+    @pytest.mark.parametrize(
+        ("action", "expected"),
+        [
+            ("closed", True),
+            ("reopened", True),
+            ("opened", False),
+            ("synchronize", False),
+            ("review_requested", False),
+        ],
+    )
+    def test_is_state_change(self, action: str, expected: bool) -> None:
+        event = PullRequestEvent.model_validate(
+            {
+                "action": action,
+                "pull_request": {"number": 7, "state": "closed", "merged": True},
+                "repository": {"full_name": "octocat/hello"},
+                "sender": {"login": "factory[bot]"},
+            }
+        )
+
+        assert event.is_state_change is expected
