@@ -197,7 +197,7 @@ class ExclusionsDomain:
             return None
         lines = ["*Excluded users:*"]
         for scope_key in scope_keys:
-            if not (users := grouped.get(scope_key)):
+            if not (users := grouped.get(scope_key, [])):
                 continue
             label = _label_for_scope(scope_keys, scope_key).capitalize()
             formatted = ", ".join(f"`{u}`" for u in users)
@@ -217,7 +217,7 @@ class ExclusionsDomain:
             if result.was_already
             else f"Excluded `{result.username}` from PR status updates in `{scope_key}`."
         )
-        if note := _format_add_note(result):
+        if (note := _format_add_note(result)) is not None:
             return f"{primary}\n{note}"
         return primary
 
@@ -244,7 +244,7 @@ class ExclusionsDomain:
             return _empty_exclusions_message(target_scopes)
         lines = ["*Excluded users:*"]
         for scope_key in target_scopes:
-            if not (users := grouped.get(scope_key)):
+            if not (users := grouped.get(scope_key, [])):
                 continue
             label = _label_for_scope(scope_keys, scope_key).capitalize()
             formatted = ", ".join(f"`{u}`" for u in users)
@@ -262,7 +262,7 @@ class ExclusionsDomain:
             return _empty_exclusions_message(target_scopes)
         lines = ["*Excluded users (verified against GitHub):*"]
         for scope_key in target_scopes:
-            if not (entries := grouped.get(scope_key)):
+            if not (entries := grouped.get(scope_key, [])):
                 continue
             label = _label_for_scope(scope_keys, scope_key).capitalize()
             lines.append(f"• *{label}* (`{scope_key}`):")
@@ -432,7 +432,11 @@ class ShowConfigCommand:
         if scope_keys:
             lines.append(f"*Scope:* `{scope_keys[0]}`")
         lines.extend(
-            [section for domain in self._ordered if (section := await domain.summary(scope_keys))]
+            [
+                section
+                for domain in self._ordered
+                if (section := await domain.summary(scope_keys)) is not None
+            ]
         )
         lines.append("")
         lines.append("Type `/prbot <domain>` to see available actions.")

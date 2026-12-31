@@ -219,7 +219,7 @@ def _serialize_emojis(emojis: frozenset[str]) -> str:
 
 
 def _deserialize_emojis(value: str | None) -> frozenset[str]:
-    if not value:
+    if value is None or not value:
         return frozenset[str]()
     return frozenset(value.split(","))
 
@@ -229,7 +229,7 @@ def _serialize_scope_keys(keys: tuple[str, ...]) -> str:
 
 
 def _deserialize_scope_keys(value: str | None) -> tuple[str, ...]:
-    if not value:
+    if value is None or not value:
         return ()
     return tuple(value.split(","))
 
