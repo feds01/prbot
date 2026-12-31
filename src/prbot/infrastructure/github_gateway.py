@@ -290,7 +290,7 @@ class GitHubGateway:
         no head SHA or the request fails (e.g. the App lacks the *Checks: read*
         permission), so "couldn't tell" is never mistaken for "no check-runs".
         """
-        if not head_sha:
+        if head_sha is None:
             return None
 
         try:

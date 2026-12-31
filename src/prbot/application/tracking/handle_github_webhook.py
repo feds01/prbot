@@ -77,7 +77,7 @@ class HandleGitHubWebhook:
         filtered_cache: dict[tuple[str, ...], PRInfo] = {}
 
         for tracked in tracked_prs:
-            if sender and not is_state_change:
+            if sender is not None and not is_state_change:
                 excluded = await self._user_exclusions.is_excluded(list(tracked.scope_keys), sender)
                 if excluded:
                     logger.info(

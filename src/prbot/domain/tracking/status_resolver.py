@@ -1,4 +1,5 @@
 from collections.abc import Sequence
+from collections.abc import Set as AbstractSet
 
 from prbot.domain.tracking.value_objects import CheckRun, PRInfo, PRStatus, Review, ReviewState
 
@@ -34,7 +35,7 @@ def resolve_ci_failing(check_runs: tuple[CheckRun, ...] | None) -> bool | None:
 def remove_ignored_activity(
     pr_info: PRInfo,
     *,
-    excluded_logins: set[str] | None = None,
+    excluded_logins: AbstractSet[str] = frozenset(),
     mute_self_review_comments: bool = False,
 ) -> PRInfo:
     """Drop the reviews and review requests that should not count for a scope.
