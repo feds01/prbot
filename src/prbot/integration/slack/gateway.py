@@ -125,7 +125,7 @@ class SlackGateway:
         try:
             if await self._try_react(channel, timestamp, emoji):
                 return
-            if not fallback_emoji:
+            if fallback_emoji is None:
                 return
             if await self._try_react(channel, timestamp, fallback_emoji):
                 logger.info(
@@ -149,7 +149,7 @@ class SlackGateway:
             # Mirrors add_reaction: the fallback only lands when the primary didn't.
             if await self._try_unreact(channel, timestamp, emoji):
                 return
-            if fallback_emoji:
+            if fallback_emoji is not None:
                 await self._try_unreact(channel, timestamp, fallback_emoji)
         except _MessageGoneError:
             return

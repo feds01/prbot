@@ -11,7 +11,7 @@ def verify_github_signature(
 
     Returns True if valid, False otherwise.
     """
-    if not signature_header:
+    if signature_header is None:
         return False
 
     expected = (

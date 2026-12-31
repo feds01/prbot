@@ -85,7 +85,7 @@ class DiscordGateway:
 
         if await self._try_react(message, emoji):
             return
-        if fallback_emoji and await self._try_react(message, fallback_emoji):
+        if fallback_emoji is not None and await self._try_react(message, fallback_emoji):
             logger.info(
                 "Used fallback emoji %r for message %d (primary %r unavailable)",
                 fallback_emoji,
@@ -167,7 +167,7 @@ class DiscordGateway:
             return
 
         after: discord.Object | None = None
-        if oldest:
+        if oldest is not None:
             try:
                 after = discord.Object(id=int(oldest))
             except ValueError:

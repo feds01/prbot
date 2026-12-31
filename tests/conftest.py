@@ -172,8 +172,8 @@ class FakeUserExclusionRepo:
     async def list_excluded(self, scope_keys: list[str]) -> dict[str, list[str]]:
         grouped: dict[str, list[str]] = {}
         for key in scope_keys:
-            if self._exclusions.get(key):
-                grouped[key] = sorted(self._exclusions[key])
+            if exclusions := self._exclusions.get(key, set()):
+                grouped[key] = sorted(exclusions)
         return grouped
 
     async def excluded_logins(self, scope_keys: list[str]) -> set[str]:
